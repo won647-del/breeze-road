@@ -1,0 +1,100 @@
+name: 바람길 배포
+
+# main 에 올릴 때마다 웹 주소, EXE, APK 를 새로 만든다
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.7.2-stable
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: BreezeRoad
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Godot 받기
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          gh release download "$GODOT" -R godotengine/godot -p 'Godot_*linux.x86_64.zip' -p 'Godot_*stable_export_templates.tpz'
+          unzip -q Godot_*linux.x86_64.zip
+          chmod +x Godot_*linux.x86_64
+          sudo ln -sf "$PWD"/Godot_*linux.x86_64 /usr/local/bin/godot
+          T="$HOME/.local/share/godot/export_templates/${GODOT/-/.}"
+          mkdir -p "$T" && unzip -q -j Godot_*export_templates.tpz -d "$T"
+          godot --headless --version
+
+      - name: 안드로이드 설정
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          M=$(echo "$GODOT" | cut -d. -f1,2)
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME" > "$HOME/.config/godot/editor_settings-$M.tres"
+
+      - name: 안드로이드 테스트 서명키 만들기
+        run: echo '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' | base64 -d > "$RUNNER_TEMP/debug.keystore"
+
+      - name: 모델과 소리 불러오기
+        run: godot --headless --import
+
+      - name: 웹 만들기
+        run: |
+          mkdir -p build/web
+          godot --headless --export-release "Web" build/web/index.html
+          test -s build/web/index.wasm && test -s build/web/index.pck
+
+      - name: 윈도우 EXE 만들기
+        run: |
+          godot --headless --export-release "Windows Desktop" build/BreezeRoad.exe
+          test -s build/BreezeRoad.exe
+
+      - name: 안드로이드 APK 만들기
+        continue-on-error: true
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          godot --headless --export-debug "Android" build/BreezeRoad.apk
+          test -s build/BreezeRoad.apk
+
+      - name: EXE, APK 를 Releases 에 올리기
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          sleep 3
+          FILES="build/BreezeRoad.exe"
+          [ -s build/BreezeRoad.apk ] && FILES="$FILES build/BreezeRoad.apk"
+          gh release create latest $FILES --target "$GITHUB_SHA" --title "바람길 최신판" --notes "윈도우: BreezeRoad.exe / 안드로이드: BreezeRoad.apk"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: BreezeRoad/build/web
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
