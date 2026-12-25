@@ -1,0 +1,73 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="바람길"
+config/description="킥보드를 타고 끝없이 이어지는 길을 달리는 힐링 게임"
+config/version="1.0.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.98, 0.86, 0.74, 1)
+boot_splash/show_image=false
+config/icon="res://icon.png"
+
+[autoload]
+
+Road="*res://scripts/road.gd"
+Game="*res://scripts/game.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+environment/defaults/default_clear_color=Color(0.98, 0.86, 0.74, 1)
+
+[shader_globals]
+
+g_night={
+"type": "float",
+"value": 0.0
+}
+g_wind={
+"type": "float",
+"value": 1.0
+}
+g_sea={
+"type": "float",
+"value": -15.0
+}
+g_sun_dir={
+"type": "vec3",
+"value": Vector3(0.5, 0.3, -0.8)
+}
+g_sun_col={
+"type": "color",
+"value": Color(1, 0.85, 0.6, 1)
+}
+g_sky_hor={
+"type": "color",
+"value": Color(1, 0.88, 0.72, 1)
+}
+g_sky_top={
+"type": "color",
+"value": Color(0.4, 0.62, 0.85, 1)
+}
